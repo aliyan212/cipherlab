@@ -34,6 +34,7 @@ const keyError = document.getElementById("keyError");
 const keyErrorText = document.getElementById("keyErrorText");
 const ownerBadge = document.getElementById("ownerBadge");
 const formulaBadge = document.getElementById("formulaBadge");
+const directionPill = document.getElementById("directionPill");
 
 const inputLabel = document.getElementById("inputLabel");
 const outputLabel = document.getElementById("outputLabel");
@@ -50,6 +51,7 @@ const copyBtn = document.getElementById("copyBtn");
 const copyBtnLabel = document.getElementById("copyBtnLabel");
 const clearInputBtn = document.getElementById("clearInputBtn");
 const loadSampleBtn = document.getElementById("loadSampleBtn");
+const emptyDemoBtn = document.getElementById("emptyDemoBtn");
 const themeToggleBtn = document.getElementById("themeToggleBtn");
 const srAnnouncer = document.getElementById("srAnnouncer");
 
@@ -124,6 +126,7 @@ function updateCharCounts() {
   const hasOutput = outLen > 0;
   swapBtn.disabled = !hasOutput;
   copyBtn.disabled = !hasOutput;
+  outputText.classList.toggle("has-result", hasOutput);
 }
 
 function updateModeUI() {
@@ -134,6 +137,7 @@ function updateModeUI() {
   inputLabel.textContent = isEncrypt ? "Plaintext Input" : "Ciphertext Input";
   outputLabel.textContent = isEncrypt ? "Ciphertext Output" : "Recovered Plaintext Output";
   runBtn.textContent = isEncrypt ? "Run Encryption" : "Run Decryption";
+  directionPill.textContent = isEncrypt ? "Plaintext → Ciphertext" : "Ciphertext → Plaintext";
 
   if (!isEncrypt && cipher.id === "xor") {
     inputText.placeholder = "Enter Hex bytes to decrypt (e.g., 03 20 35 59)...";
@@ -214,6 +218,9 @@ function runActiveCipher() {
     const output = mode === "encrypt" ? cipher.encrypt(text, key) : cipher.decrypt(text, key);
     outputText.value = output.result;
     updateCharCounts();
+    outputText.classList.remove("just-updated");
+    void outputText.offsetWidth;
+    outputText.classList.add("just-updated");
     renderVivaInspector({
       cipher,
       mode,
@@ -346,10 +353,13 @@ function createEl(tag, className, textContent) {
   return el;
 }
 
-function buildVisualCard(title, subtitle) {
+function buildVisualCard(title, subtitle, showScrollCue = false) {
   const card = createEl("div", "visual-card");
   const header = createEl("div", "visual-card-header");
   header.appendChild(createEl("h3", "subsection-title", title));
+  if (showScrollCue) {
+    header.appendChild(createEl("span", "scroll-cue", "Scroll ↔"));
+  }
   if (subtitle) {
     header.appendChild(createEl("p", "visual-subtitle", subtitle));
   }
@@ -358,7 +368,7 @@ function buildVisualCard(title, subtitle) {
 }
 
 function renderAlphabetStripVisual(visual) {
-  const card = buildVisualCard(visual.title, visual.subtitle);
+  const card = buildVisualCard(visual.title, visual.subtitle, true);
   const scroller = createEl("div", "strip-scroller");
   scroller.setAttribute("tabindex", "0");
   scroller.setAttribute("role", "region");
@@ -382,7 +392,16 @@ function renderAlphabetStripVisual(visual) {
     grid.appendChild(createEl("div", classes.join(" "), visual.topRow[i]));
   }
 
-  // Row 2: Bottom mapped alphabet row
+  // Row 2: Mapping arrows
+  grid.appendChild(createEl("div", "strip-row-label", ""));
+  for (let i = 0; i < 26; i++) {
+    const arrowClass = usedSet.has(i) ? "alpha-cell alpha-cell-arrow is-used" : "alpha-cell alpha-cell-arrow";
+    const arrowCell = createEl("div", arrowClass, "↓");
+    arrowCell.setAttribute("aria-hidden", "true");
+    grid.appendChild(arrowCell);
+  }
+
+  // Row 3: Bottom mapped alphabet row
   grid.appendChild(createEl("div", "strip-row-label", visual.bottomLabel));
   for (let i = 0; i < visual.bottomRow.length; i++) {
     const classes = ["alpha-cell"];
@@ -483,7 +502,7 @@ function renderVigenereTableVisual(visual) {
 }
 
 function renderRailGridVisual(visual) {
-  const card = buildVisualCard(visual.title, visual.subtitle);
+  const card = buildVisualCard(visual.title, visual.subtitle, true);
 
   const wrapper = createEl("div", "rail-matrix-wrapper");
   wrapper.setAttribute("tabindex", "0");
@@ -728,6 +747,7 @@ function init() {
   });
 
   loadSampleBtn.addEventListener("click", handleLoadDemo);
+  emptyDemoBtn.addEventListener("click", handleLoadDemo);
 }
 
 init();
