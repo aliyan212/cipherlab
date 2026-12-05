@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <!--
+    ==========================================================================
+    CipherLab: Interactive Multi-Cipher Workbench
+    File Responsibility : Unified UI Layout (Member 1)
+    ==========================================================================
+  -->
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="CipherLab: Interactive client-side multi-cipher workbench with live Viva math & step-by-step visualizer for Caesar, Keyword Substitution, Vigenère, Rail Fence, and XOR ciphers.">
+  <meta name="color-scheme" content="light dark">
+  <script>
+    try {
+      const savedScheme = localStorage.getItem("color-scheme");
+      if (savedScheme === "light" || savedScheme === "dark") {
+        document.querySelector('meta[name="color-scheme"]').content = savedScheme;
+      }
+    } catch (_) {
+      // Ignore storage access errors; default to system preference.
+    }
+  </script>
+  <title>CipherLab — Interactive Multi-Cipher Workbench</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <a class="skip-link" href="#workbench">Skip to cipher workbench</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">CL</div>
+        <div>
+          <h1 class="brand-title">CipherLab</h1>
+          <p class="brand-subtitle">Interactive Multi-Cipher Workbench &amp; Viva Visualizer</p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button type="button" id="loadSampleBtn" class="btn btn-ghost btn-sm">
+          Load Demo
+        </button>
+        <button type="button" id="themeToggleBtn" class="btn btn-ghost btn-sm theme-toggle">
+          <span class="theme-option theme-to-dark">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>
+            </svg>
+            <span>Dark</span>
+            <span class="visually-hidden">theme — switch to dark mode</span>
+          </span>
+          <span class="theme-option theme-to-light">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="4"/>
+              <path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>
+            </svg>
+            <span>Light</span>
+            <span class="visually-hidden">theme — switch to light mode</span>
+          </span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="workbench" class="container main-content">
+    <form id="cipherForm" novalidate>
+      <!-- Section 1 & 2: Mode Toggle, Algorithm Selector, and Dynamic Key Box -->
+      <section class="panel controls-panel" aria-labelledby="controls-heading">
+        <div class="panel-header">
+          <h2 id="controls-heading" class="panel-title">1. Configuration &amp; Key Setup</h2>
+          <div id="cipherMeta" class="cipher-meta" aria-live="polite">
+            <span id="ownerBadge" class="badge">Member 1</span>
+            <code id="formulaBadge" class="formula-pill">E(x) = (x + k) mod 26</code>
+          </div>
+        </div>
+
+        <div class="controls-grid">
+          <!-- 1. Mode Toggle -->
+          <fieldset class="control-group mode-fieldset">
+            <legend class="field-label">Operation Mode</legend>
+            <div class="segmented-control" role="radiogroup" aria-label="Operation mode">
+              <label class="segment">
+                <input type="radio" name="mode" value="encrypt" checked>
+                <span>Encrypt</span>
+              </label>
+              <label class="segment">
+                <input type="radio" name="mode" value="decrypt">
+                <span>Decrypt</span>
+              </label>
+            </div>
+          </fieldset>
+
+          <!-- 2a. Algorithm Selector -->
+          <div class="control-group">
+            <label for="algorithmSelect" class="field-label">Cipher Algorithm</label>
+            <select id="algorithmSelect" name="algorithm" class="field-control">
+              <!-- Populated dynamically from the 5 cipher modules -->
+            </select>
+          </div>
+
+          <!-- 2b. Dynamic Key Box -->
+          <div class="control-group key-group">
+            <label for="keyInput" class="field-label">Cipher Key</label>
+            <input
+              type="text"
+              id="keyInput"
+              name="key"
+              class="field-control mono-input"
+              autocomplete="off"
+              spellcheck="false"
+              placeholder="Enter shift number (e.g., 3)"
+              aria-invalid="false"
+              aria-describedby="keyHint"
+              data-error="keyError"
+            >
+            <p id="keyHint" class="field-hint">Key must be a whole number between 1 and 25.</p>
+            <div id="keyError" class="alert-error" role="alert" hidden>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <circle cx="12" cy="12" r="10"/><line x1="12" x2="12" y1="8" y2="12"/><line x1="12" x2="12.01" y1="16" y2="16"/>
+              </svg>
+              <span id="keyErrorText"></span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section 3: Plaintext / Ciphertext Workspace -->
+      <section class="panel workspace-panel" aria-labelledby="workspace-heading">
+        <div class="panel-header">
+          <h2 id="workspace-heading" class="panel-title">2. Plaintext / Ciphertext Workspace</h2>
+          <p class="shortcut-hint">Tip: Press <kbd>Ctrl</kbd>+<kbd>Enter</kbd> to run</p>
+        </div>
+
+        <div class="workspace-grid">
+          <div class="io-column">
+            <div class="io-header">
+              <label for="inputText" id="inputLabel" class="field-label">Plaintext Input</label>
+              <div class="io-meta">
+                <span id="inputCount" class="char-count">0 chars</span>
+                <button type="button" id="clearInputBtn" class="btn-link">Clear</button>
+              </div>
+            </div>
+            <textarea
+              id="inputText"
+              name="inputText"
+              class="field-control io-textarea mono-input"
+              rows="6"
+              placeholder="Enter plaintext message to encrypt..."
+              spellcheck="false"
+              aria-invalid="false"
+              data-error="inputError"
+            ></textarea>
+            <div id="inputError" class="alert-error" role="alert" hidden>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <circle cx="12" cy="12" r="10"/><line x1="12" x2="12" y1="8" y2="12"/><line x1="12" x2="12.01" y1="16" y2="16"/>
+              </svg>
+              <span id="inputErrorText"></span>
+            </div>
+          </div>
+
+          <div class="io-column">
+            <div class="io-header">
+              <label for="outputText" id="outputLabel" class="field-label">Ciphertext Output</label>
+              <span id="outputCount" class="char-count">0 chars</span>
+            </div>
+            <textarea
+              id="outputText"
+              name="outputText"
+              class="field-control io-textarea output-textarea mono-input"
+              rows="6"
+              readonly
+              placeholder="Encrypted result will appear here..."
+              spellcheck="false"
+            ></textarea>
+          </div>
+        </div>
+
+        <div class="action-bar">
+          <button type="submit" id="runBtn" class="btn btn-primary">
+            Run Encryption
+          </button>
+          <button type="button" id="swapBtn" class="btn btn-secondary" disabled>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="m16 3 4 4-4 4"/><path d="M20 7H4"/><path d="m8 21-4-4 4-4"/><path d="M4 17h16"/>
+            </svg>
+            <span>Swap Output to Input</span>
+          </button>
+          <button type="button" id="copyBtn" class="btn btn-secondary" disabled>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>
+            </svg>
+            <span id="copyBtnLabel">Copy Output</span>
+          </button>
+        </div>
+      </section>
+    </form>
+
+    <!-- Section 4: Live Viva Inspector Panel (Rendered by Member 4's Viva Inspector Renderer) -->
+    <section class="panel inspector-panel" aria-labelledby="inspector-heading">
+      <div class="panel-header">
+        <div>
+          <h2 id="inspector-heading" class="panel-title">3. Live Viva Inspector Panel</h2>
+          <p class="panel-subtitle">Real-time visual breakdown and step-by-step mathematical trace from the active cipher module.</p>
+        </div>
+        <div class="inspector-header-actions">
+          <span id="inspectorModeBadge" class="badge badge-muted" hidden>ENCRYPT</span>
+          <button type="button" id="copyTraceBtn" class="btn btn-ghost btn-sm" hidden>
+            Copy Trace
+          </button>
+        </div>
+      </div>
+
+      <div id="vivaEmptyState" class="empty-state">
+        <p class="empty-state-title">No calculation trace yet</p>
+        <p class="empty-state-desc">
+          Choose an algorithm, enter a key and message, then click <strong>Run Encryption</strong> (or click <strong>Load Demo</strong> above) to inspect the live math trace and visual breakdown.
+        </p>
+      </div>
+
+      <div id="vivaContent" class="viva-content" hidden>
+        <div id="vivaVisualHost" class="viva-visual-host"></div>
+
+        <div class="trace-block">
+          <div class="trace-block-header">
+            <h3 class="subsection-title">Step-by-Step Mathematical Trace</h3>
+            <span id="traceModuleTag" class="trace-module-tag"></span>
+          </div>
+          <pre id="vivaTracePre" class="trace-pre"></pre>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p>CipherLab — 100% Client-Side Vanilla JS • Zero External Libraries</p>
+      <p>Modular 5-Member Architecture: Caesar • Keyword • Vigenère • Rail Fence • XOR</p>
+    </div>
+  </footer>
+
+  <!-- Single polite live region for accessible status and error announcements -->
+  <div id="srAnnouncer" class="visually-hidden" aria-live="polite" aria-atomic="true"></div>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>
