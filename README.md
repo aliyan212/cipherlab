@@ -2,6 +2,9 @@
 
 A zero-dependency, 100% client-side web application implementing 5 classical and bitwise ciphers (**Caesar, Keyword Substitution, Vigenère, Rail Fence, and XOR**) with a live **Viva Math & Step-by-Step Visualizer**.
 
+- **Live Demo:** https://aliyan212.github.io/cipherlab/
+- **Repository:** https://github.com/aliyan212/cipherlab
+
 ## Folder Structure
 
 ```text
@@ -41,10 +44,21 @@ npx serve .
 
 Then visit `http://localhost:8000`.
 
-## Deployment (GitHub Pages / Vercel)
+## Live Deployment (GitHub Pages)
 
-- **GitHub Pages:** Push this repository to GitHub, open **Settings → Pages**, select **Deploy from a branch** (`main`, `/ (root)`), and save.
-- **Vercel:** Import the GitHub repository in Vercel with **Framework Preset: Other** and leave build/output commands empty.
+This project is deployed automatically from the `main` branch (`/`) via **GitHub Pages** with HTTPS enforced:
+
+- **Live URL:** https://aliyan212.github.io/cipherlab/
+
+To publish updates after editing any file:
+
+```bash
+git add .
+git commit -m "Describe your update"
+git push
+```
+
+GitHub Pages automatically rebuilds and updates the live site within a minute.
 
 ## Viva Preparation Checklist
 
