@@ -9,7 +9,7 @@
   -->
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="CipherLab: Interactive client-side multi-cipher workbench with live Viva math & step-by-step visualizer for Caesar, Keyword Substitution, Vigenère, Rail Fence, and XOR ciphers.">
+  <meta name="description" content="CipherLab: Interactive client-side multi-cipher workbench with live Viva math & step-by-step visualizer for Nihilist Transposition, Book/Ottendorf, Trithemius, Chaocipher, and Straddling Checkerboard ciphers.">
   <meta name="color-scheme" content="light dark">
   <script>
     try {
@@ -74,7 +74,7 @@
             <span class="step-index" aria-hidden="true">01</span>
             <h2 id="controls-heading" class="panel-title">Configuration &amp; Key</h2>
           </div>
-          <span id="ownerBadge" class="badge">Member 1</span>
+          <span id="ownerBadge" class="badge">Member 1 — Russian Nihilists (Dostoevsky)</span>
         </div>
 
         <div class="controls-grid">
@@ -123,12 +123,12 @@
               class="field-control mono-input"
               autocomplete="off"
               spellcheck="false"
-              placeholder="Enter shift number (e.g., 3)"
+              placeholder="Enter permutation 1..N (e.g., 3-1-4-2)"
               aria-invalid="false"
               aria-describedby="keyHint"
               data-error="keyError"
             >
-            <p id="keyHint" class="field-hint">Key must be a whole number between 1 and 25.</p>
+            <p id="keyHint" class="field-hint">Permutation of 1..N (each digit used once). Forms an N×N square grid (pads short blocks with 'X').</p>
             <div id="keyError" class="alert-error" role="alert" hidden>
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                 <circle cx="12" cy="12" r="10"/><line x1="12" x2="12" y1="8" y2="12"/><line x1="12" x2="12.01" y1="16" y2="16"/>
@@ -140,7 +140,7 @@
 
         <div id="cipherMeta" class="formula-bar" aria-live="polite">
           <span class="formula-bar-label">Formula</span>
-          <code id="formulaBadge" class="formula-code">E(x) = (x + k) mod 26</code>
+          <code id="formulaBadge" class="formula-code">Row Swap: R[r][c] = G[k_r][c]  →  Col Swap: C[r][c] = R[r][k_c]</code>
         </div>
       </section>
 
@@ -242,7 +242,7 @@
       <div id="vivaEmptyState" class="empty-state">
         <p class="empty-state-title">Ready to inspect algorithm math</p>
         <p class="empty-state-desc">
-          Run an encryption or decryption above to view the shifted alphabet strip, zig-zag rail matrix, key alignment table, or binary XOR trace.
+          Run an encryption or decryption above to view the 3-stage Nihilist transposition grids, highlighted Book Cipher passage, Trithemius progressive staircase, Chaocipher wheel mutations, or 3×10 Straddling Checkerboard.
         </p>
         <button type="button" id="emptyDemoBtn" class="btn btn-secondary btn-sm empty-demo-btn">
           Try Demo Example
@@ -266,7 +266,7 @@
   <footer class="site-footer">
     <div class="container footer-inner">
       <p>CipherLab — Client-Side Vanilla JS • Zero External Libraries</p>
-      <p>Caesar · Keyword · Vigenère · Rail Fence · XOR</p>
+      <p>Nihilist Transposition · Book Cipher · Trithemius · Chaocipher · Straddling Checkerboard</p>
     </div>
   </footer>
 

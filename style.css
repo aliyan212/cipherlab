@@ -938,74 +938,305 @@ kbd {
   }
 }
 
-/* Visual 1: Shifted & Keyword Alphabet Strip */
-.strip-scroller {
+/* Visual 1: Nihilist Transposition 3-Stage Grids */
+.block-divider-label {
+  margin: 0.75rem 0 0.5rem;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-secondary);
+}
+
+.nihilist-stages {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.875rem;
+}
+
+@media (min-width: 768px) {
+  .nihilist-stages {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.matrix-stage-card {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-sm);
+  padding: 0.75rem;
+  min-width: 0;
+}
+
+.matrix-stage-title {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--text-secondary);
+  margin-bottom: 0.5rem;
+}
+
+.matrix-scroller {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.nihilist-table {
+  border-collapse: separate;
+  border-spacing: 0.25rem;
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+  margin-inline: auto;
+}
+
+.matrix-corner {
+  font-size: 0.6875rem;
+  color: var(--text-secondary);
+  padding: 0.1875rem 0.25rem;
+}
+
+.matrix-axis-header {
+  min-width: 1.75rem;
+  height: 1.5rem;
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--highlight-border);
+  text-align: center;
+}
+
+.matrix-cell {
+  min-width: 1.9rem;
+  height: 1.9rem;
+  text-align: center;
+  border-radius: 0.25rem;
+  border: 1px solid var(--border-default);
+  background-color: var(--bg-page);
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
+.matrix-cell-final {
+  background-color: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--accent);
+  font-weight: 700;
+}
+
+/* Visual 2: Book / Ottendorf Shared Literary Passage Viewer */
+.passage-viewer {
+  padding: 0.875rem 1rem;
+  margin-bottom: 0.875rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-default);
+  background-color: var(--bg-surface);
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 0.9375rem;
+  line-height: 1.85;
+  color: var(--text-primary);
+  max-height: 14rem;
+  overflow-y: auto;
+}
+
+.passage-hit {
+  background-color: var(--accent-soft);
+  color: var(--accent);
+  border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent);
+  border-radius: 0.1875rem;
+  padding: 0.0625rem 0.1875rem;
+  font-family: var(--font-mono);
+  font-weight: 700;
+}
+
+.passage-idx {
+  font-size: 0.625rem;
+  font-weight: 600;
+  margin-left: 0.125rem;
+  color: var(--text-secondary);
+}
+
+/* Visual 3: Trithemius Progressive Shift Bar */
+.shift-bar-cell {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 7rem;
+}
+
+.shift-num {
+  min-width: 2.25rem;
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.shift-track {
+  flex: 1;
+  height: 0.375rem;
+  min-width: 3.5rem;
+  border-radius: 999px;
+  background-color: var(--bg-subtle);
+  overflow: hidden;
+}
+
+.shift-fill {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background-color: var(--accent);
+}
+
+/* Visual 4: Chaocipher Dynamic Dual-Wheel Display */
+.chao-init-strip {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+  padding: 0.625rem 0.75rem;
+  margin-bottom: 0.875rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-default);
+  background-color: var(--bg-surface);
+  overflow-x: auto;
+}
+
+.chao-init-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.375rem 0.75rem;
+}
+
+.chao-wheel-label {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  min-width: 8.5rem;
+}
+
+.wheel-string {
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+}
+
+.wheel-zenith {
+  display: inline-block;
+  padding: 0 0.1875rem;
+  border-radius: 0.1875rem;
+  background-color: var(--accent-soft);
+  border: 1px solid var(--accent);
+  color: var(--accent);
+  font-weight: 700;
+}
+
+.wheel-nadir {
+  display: inline-block;
+  padding: 0 0.1875rem;
+  border-radius: 0.1875rem;
+  background-color: var(--highlight);
+  border: 1px solid var(--highlight-border);
+  color: var(--text-primary);
+  font-weight: 700;
+}
+
+/* Visual 5: Straddling Checkerboard 3×10 Matrix */
+.rail-matrix-wrapper {
   overflow-x: auto;
   padding-bottom: 0.375rem;
   -webkit-overflow-scrolling: touch;
 }
 
-.alphabet-grid {
-  display: grid;
-  grid-template-columns: 6.25rem repeat(26, minmax(1.85rem, 1fr));
-  gap: 0.25rem;
-  align-items: center;
-  min-width: 55rem;
+.checkerboard-table {
+  border-collapse: separate;
+  border-spacing: 0.25rem;
+  font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
+  min-width: 38rem;
 }
 
-.strip-row-label {
+.cb-corner,
+.cb-col-header,
+.cb-row-header {
   font-size: 0.75rem;
   font-weight: 600;
   color: var(--text-secondary);
-  padding-right: 0.5rem;
+  padding: 0.25rem 0.5rem;
+  white-space: nowrap;
 }
 
-.alpha-cell {
-  display: grid;
-  place-items: center;
-  height: 2rem;
-  font-family: var(--font-mono);
-  font-size: 0.8125rem;
-  font-weight: 600;
-  border: 1px solid var(--border-default);
+.cb-row-header {
+  position: sticky;
+  inset-inline-start: 0;
+  background-color: var(--bg-page);
+  text-align: left;
+  z-index: 1;
+}
+
+.cb-cell {
+  min-width: 3rem;
+  padding: 0.3125rem 0.25rem;
+  text-align: center;
   border-radius: 0.25rem;
+  border: 1px solid var(--border-default);
   background-color: var(--bg-surface);
-  color: var(--text-primary);
+  vertical-align: middle;
 }
 
-.alpha-cell-index {
-  height: 1.25rem;
-  font-size: 0.6875rem;
-  font-weight: 500;
-  border-color: transparent;
-  background-color: transparent;
-  color: var(--text-secondary);
+.cb-cell-top {
+  background-color: var(--bg-input);
 }
 
-.alpha-cell-arrow {
-  height: 1rem;
-  font-size: 0.6875rem;
-  border-color: transparent;
-  background-color: transparent;
-  color: var(--border-strong);
-}
-
-.alpha-cell-arrow.is-used {
-  color: var(--accent);
-  font-weight: 700;
-}
-
-.alpha-cell-keyword {
+.cb-cell-prefix {
   background-color: var(--highlight);
   border-color: var(--highlight-border);
 }
 
-.alpha-cell-used {
+.cb-cell-used {
   background-color: var(--accent-soft);
   border-color: var(--accent);
-  color: var(--accent);
+}
+
+.cb-symbol {
+  display: block;
+  font-size: 0.875rem;
   font-weight: 700;
+  color: var(--text-primary);
+  line-height: 1.2;
+}
+
+.cb-cell-used .cb-symbol {
+  color: var(--accent);
+}
+
+.cb-code {
+  display: block;
+  font-size: 0.6875rem;
+  color: var(--text-secondary);
+  margin-top: 0.125rem;
+}
+
+.rail-chunks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4375rem;
+  margin-top: 0.875rem;
+}
+
+.rail-chunk-pill {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  padding: 0.25rem 0.5rem;
+  border-radius: var(--radius-sm);
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-default);
+}
+
+.cb-pill-short {
+  background-color: var(--accent-soft);
+  border-color: color-mix(in srgb, var(--accent) 45%, transparent);
+  color: var(--accent);
+  font-weight: 600;
 }
 
 .strip-legend {
@@ -1038,74 +1269,6 @@ kbd {
 .legend-swatch-keyword {
   background-color: var(--highlight);
   border-color: var(--highlight-border);
-}
-
-/* Visual 2: Zig-Zag Rail Fence Matrix */
-.rail-matrix-wrapper {
-  overflow-x: auto;
-  padding-bottom: 0.375rem;
-  -webkit-overflow-scrolling: touch;
-}
-
-.rail-table {
-  border-collapse: separate;
-  border-spacing: 0.25rem;
-  font-family: var(--font-mono);
-  font-size: 0.8125rem;
-  font-variant-numeric: tabular-nums;
-}
-
-.rail-table th {
-  font-weight: 600;
-  font-size: 0.75rem;
-  color: var(--text-secondary);
-  padding: 0.25rem 0.375rem;
-  white-space: nowrap;
-  text-align: center;
-}
-
-.rail-table tbody th {
-  position: sticky;
-  inset-inline-start: 0;
-  background-color: var(--bg-page);
-  text-align: left;
-  padding-inline: 0.25rem 0.625rem;
-  z-index: 1;
-}
-
-.rail-cell {
-  min-width: 1.9rem;
-  height: 1.9rem;
-  text-align: center;
-  border-radius: 0.25rem;
-  border: 1px solid transparent;
-}
-
-.rail-cell-empty {
-  color: var(--border-strong);
-}
-
-.rail-cell-filled {
-  background-color: var(--accent-soft);
-  border-color: var(--accent);
-  color: var(--accent);
-  font-weight: 700;
-}
-
-.rail-chunks {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-  margin-top: 0.875rem;
-}
-
-.rail-chunk-pill {
-  font-family: var(--font-mono);
-  font-size: 0.75rem;
-  padding: 0.25rem 0.5625rem;
-  border-radius: var(--radius-sm);
-  background-color: var(--bg-surface);
-  border: 1px solid var(--border-default);
 }
 
 /* Visual 3 & 4: Responsive Data Tables (Vigenère & XOR) */

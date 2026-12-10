@@ -5,19 +5,19 @@
  * ============================================================================
  */
 
-import { caesarCipher } from "./ciphers/caesar.js";
-import { keywordCipher } from "./ciphers/keyword.js";
-import { vigenereCipher } from "./ciphers/vigenere.js";
-import { railFenceCipher } from "./ciphers/railfence.js";
-import { xorCipher } from "./ciphers/xor.js";
+import { nihilistTranspositionCipher } from "./ciphers/nihilist-transposition.js";
+import { bookCipher } from "./ciphers/book.js";
+import { trithemiusCipher } from "./ciphers/trithemius.js";
+import { chaocipherCipher } from "./ciphers/chaocipher.js";
+import { straddlingCheckerboardCipher } from "./ciphers/straddling-checkerboard.js";
 
-// Registry of all 5 standardized cipher modules
+// Registry of all 5 standardized historical cipher modules
 const CIPHERS = [
-  caesarCipher,
-  keywordCipher,
-  vigenereCipher,
-  railFenceCipher,
-  xorCipher
+  nihilistTranspositionCipher,
+  bookCipher,
+  trithemiusCipher,
+  chaocipherCipher,
+  straddlingCheckerboardCipher
 ];
 
 const CIPHER_MAP = new Map(CIPHERS.map((cipher) => [cipher.id, cipher]));
@@ -139,8 +139,10 @@ function updateModeUI() {
   runBtn.textContent = isEncrypt ? "Run Encryption" : "Run Decryption";
   directionPill.textContent = isEncrypt ? "Plaintext → Ciphertext" : "Ciphertext → Plaintext";
 
-  if (!isEncrypt && cipher.id === "xor") {
-    inputText.placeholder = "Enter Hex bytes to decrypt (e.g., 03 20 35 59)...";
+  if (!isEncrypt && cipher.id === "book") {
+    inputText.placeholder = "Enter comma-separated passage indices (e.g., 14, 3, 27)...";
+  } else if (!isEncrypt && cipher.id === "straddling-checkerboard") {
+    inputText.placeholder = "Enter encoded digits (e.g., 08475 21903)...";
   } else {
     inputText.placeholder = isEncrypt
       ? "Enter plaintext message to encrypt..."
@@ -162,7 +164,7 @@ function updateCipherUI() {
 
   updateModeUI();
 
-  // Clear previous errors when switching algorithms so the user isn't penalized prematurely
+  // Reset key validation state when switching algorithms
   keyTouched = false;
   setFieldError(keyInput, keyError, keyErrorText, null);
   setFieldError(inputText, inputError, inputErrorText, null);
@@ -279,8 +281,8 @@ async function copyTextToClipboard(text, buttonLabelEl, defaultLabel) {
 function handleLoadDemo() {
   const cipher = getActiveCipher();
   setActiveMode("encrypt");
-  inputText.value = cipher.sampleInput || "HELLO CIPHERLAB";
-  keyInput.value = cipher.sampleKey || "3";
+  inputText.value = cipher.sampleInput || "";
+  keyInput.value = cipher.sampleKey ?? "";
   setFieldError(keyInput, keyError, keyErrorText, null);
   setFieldError(inputText, inputError, inputErrorText, null);
   updateCharCounts();
@@ -325,7 +327,6 @@ function setupThemeToggle() {
         localStorage.removeItem("color-scheme");
       }
     } catch (_) {
-      // Apply in memory even when storage is blocked
       applyMeta(targetScheme);
       return;
     }
@@ -343,8 +344,7 @@ function setupThemeToggle() {
 
 // ============================================================================
 // Viva Inspector Renderer (Member 4)
-// Renders each cipher's visual breakdown & step-by-step math trace safely
-// using DOM APIs (zero innerHTML with untrusted user text).
+// Safely builds visual math diagrams for all 5 historical ciphers via DOM APIs.
 // ============================================================================
 function createEl(tag, className, textContent) {
   const el = document.createElement(tag);
@@ -367,73 +367,160 @@ function buildVisualCard(title, subtitle, showScrollCue = false) {
   return card;
 }
 
-function renderAlphabetStripVisual(visual) {
+// 1. Nihilist Transposition: 3-Stage N×N Grid Permutation Visualizer
+function renderNihilistGridsVisual(visual) {
   const card = buildVisualCard(visual.title, visual.subtitle, true);
-  const scroller = createEl("div", "strip-scroller");
-  scroller.setAttribute("tabindex", "0");
-  scroller.setAttribute("role", "region");
-  scroller.setAttribute("aria-label", visual.title);
 
-  const grid = createEl("div", "alphabet-grid");
-  const usedSet = new Set(visual.usedIndices || []);
-  const prefixLen = visual.highlightPrefixLength || 0;
+  for (const block of visual.blocks) {
+    if (visual.blocks.length > 1) {
+      card.appendChild(createEl("p", "block-divider-label", `Block ${block.blockIndex}`));
+    }
 
-  // Row 0: 0–25 numeric indices
-  grid.appendChild(createEl("div", "strip-row-label", "Index"));
-  for (let i = 0; i < 26; i++) {
-    grid.appendChild(createEl("div", "alpha-cell alpha-cell-index", String(i)));
+    const stagesRow = createEl("div", "nihilist-stages");
+
+    for (let s = 0; s < block.stages.length; s++) {
+      const stage = block.stages[s];
+      const stageCard = createEl("div", "matrix-stage-card");
+      stageCard.appendChild(createEl("div", "matrix-stage-title", stage.label));
+
+      const scroller = createEl("div", "matrix-scroller");
+      scroller.setAttribute("tabindex", "0");
+      scroller.setAttribute("role", "region");
+      scroller.setAttribute("aria-label", stage.label);
+
+      const table = createEl("table", "nihilist-table");
+      const thead = document.createElement("thead");
+      const headTr = document.createElement("tr");
+      headTr.appendChild(createEl("th", "matrix-corner", "R\\C"));
+      for (const colNum of stage.colHeaders) {
+        const th = createEl("th", "matrix-axis-header", String(colNum));
+        th.scope = "col";
+        headTr.appendChild(th);
+      }
+      thead.appendChild(headTr);
+      table.appendChild(thead);
+
+      const tbody = document.createElement("tbody");
+      for (let r = 0; r < stage.grid.length; r++) {
+        const tr = document.createElement("tr");
+        const rowTh = createEl("th", "matrix-axis-header", String(stage.rowHeaders[r]));
+        rowTh.scope = "row";
+        tr.appendChild(rowTh);
+
+        for (let c = 0; c < stage.grid[r].length; c++) {
+          const rawChar = stage.grid[r][c];
+          const display = rawChar === " " ? "␣" : rawChar === "\n" ? "↵" : rawChar;
+          const cellClass = s === 2 ? "matrix-cell matrix-cell-final" : "matrix-cell";
+          tr.appendChild(createEl("td", cellClass, display));
+        }
+        tbody.appendChild(tr);
+      }
+      table.appendChild(tbody);
+      scroller.appendChild(table);
+      stageCard.appendChild(scroller);
+      stagesRow.appendChild(stageCard);
+    }
+
+    card.appendChild(stagesRow);
   }
-
-  // Row 1: Top alphabet row
-  grid.appendChild(createEl("div", "strip-row-label", visual.topLabel));
-  for (let i = 0; i < visual.topRow.length; i++) {
-    const classes = ["alpha-cell"];
-    if (usedSet.has(i)) classes.push("alpha-cell-used");
-    grid.appendChild(createEl("div", classes.join(" "), visual.topRow[i]));
-  }
-
-  // Row 2: Mapping arrows
-  grid.appendChild(createEl("div", "strip-row-label", ""));
-  for (let i = 0; i < 26; i++) {
-    const arrowClass = usedSet.has(i) ? "alpha-cell alpha-cell-arrow is-used" : "alpha-cell alpha-cell-arrow";
-    const arrowCell = createEl("div", arrowClass, "↓");
-    arrowCell.setAttribute("aria-hidden", "true");
-    grid.appendChild(arrowCell);
-  }
-
-  // Row 3: Bottom mapped alphabet row
-  grid.appendChild(createEl("div", "strip-row-label", visual.bottomLabel));
-  for (let i = 0; i < visual.bottomRow.length; i++) {
-    const classes = ["alpha-cell"];
-    if (i < prefixLen) classes.push("alpha-cell-keyword");
-    if (usedSet.has(i)) classes.push("alpha-cell-used");
-    grid.appendChild(createEl("div", classes.join(" "), visual.bottomRow[i]));
-  }
-
-  scroller.appendChild(grid);
-  card.appendChild(scroller);
-
-  // Legend
-  const legend = createEl("div", "strip-legend");
-  const usedLegend = createEl("span", "legend-item");
-  usedLegend.appendChild(createEl("span", "legend-swatch legend-swatch-used"));
-  usedLegend.appendChild(document.createTextNode("Letters active in current message"));
-  legend.appendChild(usedLegend);
-
-  if (prefixLen > 0) {
-    const kwLegend = createEl("span", "legend-item");
-    kwLegend.appendChild(createEl("span", "legend-swatch legend-swatch-keyword"));
-    kwLegend.appendChild(document.createTextNode("Deduplicated keyword prefix"));
-    legend.appendChild(kwLegend);
-  }
-  card.appendChild(legend);
 
   return card;
 }
 
-function renderVigenereTableVisual(visual) {
+// 2. Book / Ottendorf Cipher: Highlighted Shared Passage + Index Lookup Table
+function renderBookPassageVisual(visual) {
   const card = buildVisualCard(visual.title, visual.subtitle);
-  const captionId = "vigenere-table-caption";
+
+  // Highlighted passage container
+  const passageBox = createEl("div", "passage-viewer");
+  passageBox.setAttribute("role", "region");
+  passageBox.setAttribute("aria-label", "Shared literary key passage with highlighted indices");
+
+  const highlightSet = new Set(visual.highlightedIndices || []);
+  const passage = visual.passage || "";
+  const fragment = document.createDocumentFragment();
+  let plainRun = "";
+
+  for (let i = 0; i < passage.length; i++) {
+    if (highlightSet.has(i)) {
+      if (plainRun) {
+        fragment.appendChild(document.createTextNode(plainRun));
+        plainRun = "";
+      }
+      const mark = createEl("mark", "passage-hit", passage[i] === " " ? "␣" : passage[i]);
+      mark.title = `Index ${i}`;
+      const idxSup = createEl("sup", "passage-idx", String(i));
+      mark.appendChild(idxSup);
+      fragment.appendChild(mark);
+    } else {
+      plainRun += passage[i];
+    }
+  }
+  if (plainRun) {
+    fragment.appendChild(document.createTextNode(plainRun));
+  }
+  passageBox.appendChild(fragment);
+  card.appendChild(passageBox);
+
+  // Compact responsive lookup table
+  const captionId = "book-table-caption";
+  const wrapper = createEl("div", "table-wrapper");
+  wrapper.setAttribute("tabindex", "0");
+  wrapper.setAttribute("role", "region");
+  wrapper.setAttribute("aria-labelledby", captionId);
+
+  const table = createEl("table", "data-table");
+  const caption = createEl("caption", null, `Mapped ${visual.rows.length} character position(s) in passage`);
+  caption.id = captionId;
+  table.appendChild(caption);
+
+  const thead = document.createElement("thead");
+  const headRow = document.createElement("tr");
+  const headers = ["Step", "Character", "Passage Index", "Selection", "Passage Context"];
+  for (const label of headers) {
+    const th = createEl("th", null, label);
+    th.scope = "col";
+    headRow.appendChild(th);
+  }
+  thead.appendChild(headRow);
+  table.appendChild(thead);
+
+  const tbody = document.createElement("tbody");
+  for (const row of visual.rows) {
+    const tr = document.createElement("tr");
+    const stepTh = createEl("th", null, `[${row.step}]`);
+    stepTh.scope = "row";
+    tr.appendChild(stepTh);
+
+    const tdChar = createEl("td", "cell-accent", row.charDisplay);
+    tdChar.dataset.label = headers[1];
+    tr.appendChild(tdChar);
+
+    const tdIdx = createEl("td", "cell-accent", String(row.index));
+    tdIdx.dataset.label = headers[2];
+    tr.appendChild(tdIdx);
+
+    const tdOcc = createEl("td", null, row.occurrenceLabel);
+    tdOcc.dataset.label = headers[3];
+    tr.appendChild(tdOcc);
+
+    const tdCtx = createEl("td", null, `"${row.snippet}"`);
+    tdCtx.dataset.label = headers[4];
+    tr.appendChild(tdCtx);
+
+    tbody.appendChild(tr);
+  }
+
+  table.appendChild(tbody);
+  wrapper.appendChild(table);
+  card.appendChild(wrapper);
+  return card;
+}
+
+// 3. Trithemius Cipher: Progressive Shift Staircase Table
+function renderTrithemiusTableVisual(visual) {
+  const card = buildVisualCard(visual.title, visual.subtitle);
+  const captionId = "trithemius-table-caption";
 
   const wrapper = createEl("div", "table-wrapper");
   wrapper.setAttribute("tabindex", "0");
@@ -441,13 +528,13 @@ function renderVigenereTableVisual(visual) {
   wrapper.setAttribute("aria-labelledby", captionId);
 
   const table = createEl("table", "data-table");
-  const caption = createEl("caption", null, `Showing ${visual.rows.length} character steps`);
+  const caption = createEl("caption", null, `Progressive shift trace across ${visual.rows.length} character(s)`);
   caption.id = captionId;
   table.appendChild(caption);
 
   const thead = document.createElement("thead");
   const headRow = document.createElement("tr");
-  const headers = ["Pos", visual.inputHeader, "Key (Kᵢ)", "Modulo Formula", visual.outputHeader];
+  const headers = ["Step i", visual.inputHeader, "Shift (kᵢ)", "Modulo Formula", visual.outputHeader];
   for (const label of headers) {
     const th = createEl("th", null, label);
     th.scope = "col";
@@ -460,9 +547,9 @@ function renderVigenereTableVisual(visual) {
   for (const row of visual.rows) {
     const tr = createEl("tr", row.isLetter ? "" : "row-passthrough");
 
-    const posTh = createEl("th", null, `[${row.pos}]`);
-    posTh.scope = "row";
-    tr.appendChild(posTh);
+    const stepTh = createEl("th", null, row.isLetter ? `i = ${row.letterStep}` : "—");
+    stepTh.scope = "row";
+    tr.appendChild(stepTh);
 
     const tdIn = createEl(
       "td",
@@ -472,13 +559,23 @@ function renderVigenereTableVisual(visual) {
     tdIn.dataset.label = visual.inputHeader;
     tr.appendChild(tdIn);
 
-    const tdKey = createEl(
-      "td",
-      null,
-      row.isLetter ? `${row.keyChar} (${row.keyIndex})` : "—"
-    );
-    tdKey.dataset.label = "Key (Kᵢ)";
-    tr.appendChild(tdKey);
+    const tdShift = createEl("td", null);
+    tdShift.dataset.label = "Shift (kᵢ)";
+    if (row.isLetter) {
+      const wrap = createEl("div", "shift-bar-cell");
+      const sign = visual.mode === "encrypt" ? "+" : "−";
+      wrap.appendChild(createEl("span", "shift-num", `${sign}${row.shift}`));
+      const track = createEl("span", "shift-track");
+      track.setAttribute("aria-hidden", "true");
+      const fill = createEl("span", "shift-fill");
+      fill.style.width = `${Math.max(4, Math.round((row.shift / 25) * 100))}%`;
+      track.appendChild(fill);
+      wrap.appendChild(track);
+      tdShift.appendChild(wrap);
+    } else {
+      tdShift.textContent = "—";
+    }
+    tr.appendChild(tdShift);
 
     const tdMath = createEl("td", null, row.mathExpr);
     tdMath.dataset.label = "Modulo Formula";
@@ -501,88 +598,46 @@ function renderVigenereTableVisual(visual) {
   return card;
 }
 
-function renderRailGridVisual(visual) {
-  const card = buildVisualCard(visual.title, visual.subtitle, true);
-
-  const wrapper = createEl("div", "rail-matrix-wrapper");
-  wrapper.setAttribute("tabindex", "0");
-  wrapper.setAttribute("role", "region");
-  wrapper.setAttribute("aria-label", visual.title);
-
-  const table = createEl("table", "rail-table");
-
-  // Column index header
-  const thead = document.createElement("thead");
-  const headTr = document.createElement("tr");
-  headTr.appendChild(createEl("th", null, "Rail \\ Col"));
-  for (let c = 0; c < visual.cols; c++) {
-    const th = createEl("th", null, String(c));
-    th.scope = "col";
-    headTr.appendChild(th);
-  }
-  thead.appendChild(headTr);
-  table.appendChild(thead);
-
-  // Rail rows
-  const tbody = document.createElement("tbody");
-  for (let r = 0; r < visual.rails; r++) {
-    const tr = document.createElement("tr");
-    const rowHeader = createEl("th", null, `Rail ${r + 1}`);
-    rowHeader.scope = "row";
-    tr.appendChild(rowHeader);
-
-    for (let c = 0; c < visual.cols; c++) {
-      const value = visual.matrix[r][c];
-      if (value === null) {
-        tr.appendChild(createEl("td", "rail-cell rail-cell-empty", "·"));
-      } else {
-        const display = value === " " ? "␣" : value === "\n" ? "↵" : value;
-        tr.appendChild(createEl("td", "rail-cell rail-cell-filled", display));
-      }
-    }
-    tbody.appendChild(tr);
-  }
-  table.appendChild(tbody);
-  wrapper.appendChild(table);
-  card.appendChild(wrapper);
-
-  // Rail chunks summary pills
-  const chunksRow = createEl("div", "rail-chunks");
-  for (let r = 0; r < visual.railStrings.length; r++) {
-    const displayChunk = visual.railStrings[r].replace(/ /g, "␣").replace(/\n/g, "↵");
-    chunksRow.appendChild(
-      createEl("span", "rail-chunk-pill", `Rail ${r + 1}: "${displayChunk}"`)
-    );
-  }
-  card.appendChild(chunksRow);
-
-  return card;
+// Helper to render a 26-letter Chaocipher wheel string with Zenith [0] & Nadir [13] highlighted
+function buildWheelSpan(alphabet26) {
+  const wrap = createEl("span", "wheel-string");
+  wrap.appendChild(createEl("span", "wheel-zenith", alphabet26[0]));
+  wrap.appendChild(document.createTextNode(alphabet26.slice(1, 13)));
+  wrap.appendChild(createEl("span", "wheel-nadir", alphabet26[13]));
+  wrap.appendChild(document.createTextNode(alphabet26.slice(14)));
+  return wrap;
 }
 
-function renderXorTableVisual(visual) {
-  const card = buildVisualCard(visual.title, visual.subtitle);
-  const captionId = "xor-table-caption";
+// 4. Chaocipher: Dynamic Self-Permuting Dual-Alphabet State Table
+function renderChaocipherStepsVisual(visual) {
+  const card = buildVisualCard(visual.title, visual.subtitle, true);
 
+  // Initial state summary strip
+  const initBox = createEl("div", "chao-init-strip");
+  const leftLine = createEl("div", "chao-init-row");
+  leftLine.appendChild(createEl("span", "chao-wheel-label", "Initial Left (Cipher)"));
+  leftLine.appendChild(buildWheelSpan(visual.initialLeft));
+  const rightLine = createEl("div", "chao-init-row");
+  rightLine.appendChild(createEl("span", "chao-wheel-label", "Initial Right (Plain)"));
+  rightLine.appendChild(buildWheelSpan(visual.initialRight));
+  initBox.appendChild(leftLine);
+  initBox.appendChild(rightLine);
+  card.appendChild(initBox);
+
+  const captionId = "chao-table-caption";
   const wrapper = createEl("div", "table-wrapper");
   wrapper.setAttribute("tabindex", "0");
   wrapper.setAttribute("role", "region");
   wrapper.setAttribute("aria-labelledby", captionId);
 
   const table = createEl("table", "data-table");
-  const caption = createEl("caption", null, `Bitwise 8-bit XOR across ${visual.rows.length} byte(s)`);
+  const caption = createEl("caption", null, `${visual.rows.length} dynamic wheel mutation(s) — highlighted: Zenith [0] & Nadir [13]`);
   caption.id = captionId;
   table.appendChild(caption);
 
   const thead = document.createElement("thead");
   const headRow = document.createElement("tr");
-  const headers = [
-    "Byte #",
-    visual.mode === "encrypt" ? "Plaintext" : "Cipher Hex",
-    "Input (8-bit)",
-    "Key (Char / 8-bit)",
-    "XOR Result (8-bit)",
-    visual.mode === "encrypt" ? "Hex Output" : "Recovered Char"
-  ];
+  const headers = ["Step", "Mapping", "Index", "Left Wheel (After Mutation)", "Right Wheel (After Mutation)"];
   for (const label of headers) {
     const th = createEl("th", null, label);
     th.scope = "col";
@@ -595,37 +650,27 @@ function renderXorTableVisual(visual) {
   for (const row of visual.rows) {
     const tr = document.createElement("tr");
 
-    const idxTh = createEl("th", null, `[${row.index}]`);
-    idxTh.scope = "row";
-    tr.appendChild(idxTh);
+    const stepTh = createEl("th", null, `[${row.step}]`);
+    stepTh.scope = "row";
+    tr.appendChild(stepTh);
 
-    const tdIn = createEl(
-      "td",
-      null,
-      visual.mode === "encrypt" ? `${row.inputLabel} (${row.inputHex})` : row.inputHex
-    );
-    tdIn.dataset.label = headers[1];
-    tr.appendChild(tdIn);
+    const tdMap = createEl("td", "cell-accent", `${row.inputChar} → ${row.outputChar}`);
+    tdMap.dataset.label = headers[1];
+    tr.appendChild(tdMap);
 
-    const tdInBits = createEl("td", null, row.inputBits);
-    tdInBits.dataset.label = headers[2];
-    tr.appendChild(tdInBits);
+    const tdIdx = createEl("td", null, String(row.zenithIndex));
+    tdIdx.dataset.label = headers[2];
+    tr.appendChild(tdIdx);
 
-    const tdKey = createEl("td", null, `${row.keyLabel} • ${row.keyBits}`);
-    tdKey.dataset.label = headers[3];
-    tr.appendChild(tdKey);
+    const tdLeft = createEl("td", null);
+    tdLeft.dataset.label = headers[3];
+    tdLeft.appendChild(buildWheelSpan(row.leftAfter));
+    tr.appendChild(tdLeft);
 
-    const tdXorBits = createEl("td", null, row.xorBits);
-    tdXorBits.dataset.label = headers[4];
-    tr.appendChild(tdXorBits);
-
-    const tdOut = createEl(
-      "td",
-      "cell-accent",
-      visual.mode === "encrypt" ? row.outputHex : `${row.outputLabel} (${row.outputHex})`
-    );
-    tdOut.dataset.label = headers[5];
-    tr.appendChild(tdOut);
+    const tdRight = createEl("td", null);
+    tdRight.dataset.label = headers[4];
+    tdRight.appendChild(buildWheelSpan(row.rightAfter));
+    tr.appendChild(tdRight);
 
     tbody.appendChild(tr);
   }
@@ -633,6 +678,103 @@ function renderXorTableVisual(visual) {
   table.appendChild(tbody);
   wrapper.appendChild(table);
   card.appendChild(wrapper);
+
+  // Legend for Zenith & Nadir
+  const legend = createEl("div", "strip-legend");
+  const zenithItem = createEl("span", "legend-item");
+  zenithItem.appendChild(createEl("span", "legend-swatch legend-swatch-used"));
+  zenithItem.appendChild(document.createTextNode("Zenith [0] (active rotation anchor)"));
+  const nadirItem = createEl("span", "legend-item");
+  nadirItem.appendChild(createEl("span", "legend-swatch legend-swatch-keyword"));
+  nadirItem.appendChild(document.createTextNode("Nadir [13] (extracted letter insertion slot)"));
+  legend.appendChild(zenithItem);
+  legend.appendChild(nadirItem);
+  card.appendChild(legend);
+
+  return card;
+}
+
+// 5. Straddling Checkerboard: 3×10 Grid + Variable-Length Token Strip
+function renderCheckerboardGridVisual(visual) {
+  const card = buildVisualCard(visual.title, visual.subtitle, true);
+  const usedSet = new Set(visual.usedCodes || []);
+
+  const scroller = createEl("div", "rail-matrix-wrapper");
+  scroller.setAttribute("tabindex", "0");
+  scroller.setAttribute("role", "region");
+  scroller.setAttribute("aria-label", visual.title);
+
+  const table = createEl("table", "checkerboard-table");
+  const thead = document.createElement("thead");
+  const headTr = document.createElement("tr");
+  headTr.appendChild(createEl("th", "cb-corner", "Row \\ Col"));
+  for (let c = 0; c < 10; c++) {
+    const th = createEl("th", "cb-col-header", String(c));
+    th.scope = "col";
+    headTr.appendChild(th);
+  }
+  thead.appendChild(headTr);
+  table.appendChild(thead);
+
+  const tbody = document.createElement("tbody");
+  for (let r = 0; r < visual.boardRows.length; r++) {
+    const rowInfo = visual.boardRows[r];
+    const tr = document.createElement("tr");
+    const rowTh = createEl("th", "cb-row-header", rowInfo.label);
+    rowTh.scope = "row";
+    tr.appendChild(rowTh);
+
+    for (let c = 0; c < 10; c++) {
+      const ch = rowInfo.cells[c];
+      if (ch === null) {
+        const td = createEl("td", "cb-cell cb-cell-prefix");
+        td.appendChild(createEl("span", "cb-symbol", "—"));
+        td.appendChild(createEl("span", "cb-code", `Row ${c}x`));
+        tr.appendChild(td);
+      } else {
+        const code = rowInfo.prefix ? `${rowInfo.prefix}${c}` : String(c);
+        const isUsed = usedSet.has(code);
+        const classes = ["cb-cell"];
+        if (r === 0) classes.push("cb-cell-top");
+        if (isUsed) classes.push("cb-cell-used");
+
+        const td = createEl("td", classes.join(" "));
+        td.appendChild(createEl("span", "cb-symbol", ch === " " ? "␣" : ch));
+        td.appendChild(createEl("span", "cb-code", code));
+        tr.appendChild(td);
+      }
+    }
+    tbody.appendChild(tr);
+  }
+
+  table.appendChild(tbody);
+  scroller.appendChild(table);
+  card.appendChild(scroller);
+
+  // Encoded/Decoded token chips
+  const chipsRow = createEl("div", "rail-chunks");
+  for (const tok of visual.tokenRows) {
+    const chip = createEl(
+      "span",
+      tok.code.length === 1 ? "rail-chunk-pill cb-pill-short" : "rail-chunk-pill",
+      visual.mode === "encrypt" ? `${tok.symbol} → ${tok.code}` : `${tok.code} → ${tok.symbol}`
+    );
+    chipsRow.appendChild(chip);
+  }
+  card.appendChild(chipsRow);
+
+  // Legend
+  const legend = createEl("div", "strip-legend");
+  const usedLegend = createEl("span", "legend-item");
+  usedLegend.appendChild(createEl("span", "legend-swatch legend-swatch-used"));
+  usedLegend.appendChild(document.createTextNode("Active cells used in current message"));
+  const prefixLegend = createEl("span", "legend-item");
+  prefixLegend.appendChild(createEl("span", "legend-swatch legend-swatch-keyword"));
+  prefixLegend.appendChild(document.createTextNode("Blank prefix columns (trigger 2-digit rows)"));
+  legend.appendChild(usedLegend);
+  legend.appendChild(prefixLegend);
+  card.appendChild(legend);
+
   return card;
 }
 
@@ -648,17 +790,19 @@ function renderVivaInspector({ cipher, mode, trace, visual }) {
   lastTraceText = trace || "";
   vivaTracePre.textContent = lastTraceText;
 
-  // Render visual widget based on module's visual payload (gracefully optional)
+  // Render tailored visual breakdown for the active cipher
   vivaVisualHost.replaceChildren();
   if (visual) {
-    if (visual.type === "alphabet-strip") {
-      vivaVisualHost.appendChild(renderAlphabetStripVisual(visual));
-    } else if (visual.type === "vigenere-table") {
-      vivaVisualHost.appendChild(renderVigenereTableVisual(visual));
-    } else if (visual.type === "rail-grid") {
-      vivaVisualHost.appendChild(renderRailGridVisual(visual));
-    } else if (visual.type === "xor-table") {
-      vivaVisualHost.appendChild(renderXorTableVisual(visual));
+    if (visual.type === "nihilist-grids") {
+      vivaVisualHost.appendChild(renderNihilistGridsVisual(visual));
+    } else if (visual.type === "book-passage") {
+      vivaVisualHost.appendChild(renderBookPassageVisual(visual));
+    } else if (visual.type === "trithemius-table") {
+      vivaVisualHost.appendChild(renderTrithemiusTableVisual(visual));
+    } else if (visual.type === "chaocipher-steps") {
+      vivaVisualHost.appendChild(renderChaocipherStepsVisual(visual));
+    } else if (visual.type === "checkerboard-grid") {
+      vivaVisualHost.appendChild(renderCheckerboardGridVisual(visual));
     }
   }
 }
@@ -667,7 +811,6 @@ function renderVivaInspector({ cipher, mode, trace, visual }) {
 // Initialization & Event Wiring (Member 3)
 // ============================================================================
 function init() {
-  // Populate algorithm dropdown from all 5 cipher modules
   for (const cipher of CIPHERS) {
     const option = document.createElement("option");
     option.value = cipher.id;
@@ -710,7 +853,6 @@ function init() {
     if (inputText.getAttribute("aria-invalid") === "true" && inputText.value.length > 0) {
       setFieldError(inputText, inputError, inputErrorText, null);
     }
-    // Re-validate dynamic text-length key constraints (e.g. Rail Fence) when key was already touched
     if (keyTouched) {
       const msg = getActiveCipher().validateKey(keyInput.value, inputText.value);
       setFieldError(keyInput, keyError, keyErrorText, msg);
