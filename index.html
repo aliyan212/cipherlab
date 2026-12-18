@@ -3,137 +3,40 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="CipherLab: Minimal client-side workbench for XOR, Trithemius, Book (Ottendorf), Multiplicative, and Chaocipher.">
-  <meta name="color-scheme" content="light dark">
-  <title>CipherLab — 5-Cipher Workbench</title>
+  <title>CipherLab</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <header class="site-header">
-    <div class="container header-inner">
-      <div>
-        <h1 class="brand-title">CipherLab</h1>
-        <p class="brand-subtitle">Minimal 5-Cipher Workbench</p>
-      </div>
-      <button type="button" id="loadDemoBtn" class="btn btn-secondary">Load Demo</button>
-    </div>
-  </header>
 
-  <main class="container main-content">
-    <form id="cipherForm" novalidate>
-      <section class="panel" aria-labelledby="config-heading">
-        <div class="panel-header">
-          <h2 id="config-heading" class="panel-title">Configuration</h2>
-          <span id="ownerBadge" class="badge"></span>
-        </div>
+  <h1>CipherLab</h1>
+  <p>Five old ciphers, written in plain JavaScript.</p>
 
-        <div class="controls-grid">
-          <fieldset class="field mode-fieldset">
-            <legend class="field-label">Mode</legend>
-            <div class="mode-group">
-              <label class="mode-option">
-                <input type="radio" name="mode" value="encrypt" checked>
-                <span>Encrypt</span>
-              </label>
-              <label class="mode-option">
-                <input type="radio" name="mode" value="decrypt">
-                <span>Decrypt</span>
-              </label>
-            </div>
-          </fieldset>
+  <label for="cipherSelect">Cipher</label>
+  <select id="cipherSelect"></select>
 
-          <div class="field">
-            <label for="algorithmSelect" class="field-label">Cipher Algorithm</label>
-            <select id="algorithmSelect" name="algorithm" class="control"></select>
-          </div>
+  <p>
+    <label><input type="radio" name="mode" value="encrypt" checked> Encrypt</label>
+    <label><input type="radio" name="mode" value="decrypt"> Decrypt</label>
+  </p>
 
-          <div class="field key-field">
-            <label for="keyInput" class="field-label">Cipher Key</label>
-            <input
-              type="text"
-              id="keyInput"
-              name="key"
-              class="control mono"
-              autocomplete="off"
-              autocorrect="off"
-              autocapitalize="none"
-              spellcheck="false"
-              aria-describedby="keyHint"
-              aria-invalid="false"
-            >
-            <p id="keyHint" class="hint"></p>
-            <p id="keyError" class="error-msg" role="alert" hidden></p>
-          </div>
-        </div>
+  <label for="keyInput">Key</label>
+  <input type="text" id="keyInput" autocomplete="off" spellcheck="false">
+  <p id="keyHint" class="hint"></p>
 
-        <div class="formula-bar">
-          <span class="formula-label">Formula</span>
-          <code id="formulaBadge" class="formula-code"></code>
-        </div>
-      </section>
+  <label for="inputText">Text</label>
+  <textarea id="inputText" rows="4" spellcheck="false"></textarea>
 
-      <section class="panel" aria-labelledby="workspace-heading">
-        <div class="panel-header">
-          <h2 id="workspace-heading" class="panel-title">Workspace</h2>
-          <span id="directionPill" class="badge">Plaintext → Ciphertext</span>
-        </div>
+  <p>
+    <button id="runButton">Encrypt</button>
+    <button id="demoButton">Load demo</button>
+    <button id="swapButton">Swap output to input</button>
+  </p>
 
-        <div class="io-grid">
-          <div class="field">
-            <div class="io-header">
-              <label for="inputText" id="inputLabel" class="field-label">Plaintext Input</label>
-              <div class="io-meta">
-                <span id="inputCount" class="char-count">0 chars</span>
-                <button type="button" id="clearBtn" class="btn-link">Clear</button>
-              </div>
-            </div>
-            <textarea
-              id="inputText"
-              name="inputText"
-              class="control mono"
-              rows="5"
-              autocorrect="off"
-              autocapitalize="none"
-              spellcheck="false"
-              aria-invalid="false"
-            ></textarea>
-            <p id="inputError" class="error-msg" role="alert" hidden></p>
-          </div>
+  <p id="errorText" class="error"></p>
 
-          <div class="field">
-            <div class="io-header">
-              <label for="outputText" id="outputLabel" class="field-label">Ciphertext Output</label>
-              <span id="outputCount" class="char-count">0 chars</span>
-            </div>
-            <textarea
-              id="outputText"
-              name="outputText"
-              class="control mono output-area"
-              rows="5"
-              readonly
-              spellcheck="false"
-            ></textarea>
-          </div>
-        </div>
+  <label for="outputText">Result</label>
+  <textarea id="outputText" rows="4" readonly spellcheck="false"></textarea>
 
-        <div class="action-bar">
-          <button type="submit" id="runBtn" class="btn btn-primary">Run Encryption</button>
-          <div class="secondary-actions">
-            <button type="button" id="swapBtn" class="btn btn-secondary" disabled>Swap Output → Input</button>
-            <button type="button" id="copyBtn" class="btn btn-secondary" disabled>Copy Output</button>
-          </div>
-        </div>
-      </section>
-    </form>
-  </main>
-
-  <footer class="site-footer">
-    <div class="container">
-      <p>CipherLab — Zero-Dependency Vanilla JS · XOR · Trithemius · Book · Multiplicative · Chaocipher</p>
-    </div>
-  </footer>
-
-  <div id="srAnnouncer" class="visually-hidden" aria-live="polite" aria-atomic="true"></div>
   <script type="module" src="app.js"></script>
 </body>
 </html>

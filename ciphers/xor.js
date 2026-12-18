@@ -1,41 +1,52 @@
-const enc = new TextEncoder();
-const dec = new TextDecoder();
+// XOR each byte of the text with the key, repeating the key.
+// The result is shown as hex so it can be copied safely.
+// Running XOR again with the same key gives the original text back.
 
-// Symmetric bitwise stream: same operation encrypts and decrypts.
-function xorBytes(bytes, key) {
-  const k = enc.encode(key);
-  return bytes.map((b, i) => b ^ k[i % k.length]);
+function xorWithKey(bytes, key) {
+  const keyBytes = new TextEncoder().encode(key);
+  const result = [];
+
+  for (let i = 0; i < bytes.length; i++) {
+    result.push(bytes[i] ^ keyBytes[i % keyBytes.length]);
+  }
+
+  return result;
 }
 
 export const xorCipher = {
-  id: "xor",
-  name: "1. XOR Cipher (Member 1)",
-  owner: "Member 1 — Symmetric Bitwise Stream",
-  formula: "Cᵢ = Pᵢ ⊕ Kᵢ mod |K|  |  Pᵢ = Cᵢ ⊕ Kᵢ mod |K|  (hex bytes)",
-  sampleInput: "HELLO CIPHERLAB",
+  name: "XOR Cipher",
+  keyHint: "Any word or phrase, for example SECRET.",
+  sampleText: "HELLO CIPHERLAB",
   sampleKey: "SECRET",
-  keyPlaceholder: "Enter secret key (e.g., SECRET)",
-  keyHint: "Any non-empty key string. Output is space-separated hex bytes so decryption is copy-paste safe.",
-  decryptPlaceholder: "Enter space-separated hex bytes (e.g., 1B 00 0F 1E 0A)...",
 
-  validateKey(key) {
-    return String(key ?? "").length === 0 ? "Enter a non-empty secret key." : null;
-  },
+  encrypt(text, key) {
+    if (!key) throw new Error("Enter a key first.");
 
-  encrypt(plaintext, key) {
-    const out = xorBytes(enc.encode(plaintext), key);
-    return Array.from(out, (b) => b.toString(16).toUpperCase().padStart(2, "0")).join(" ");
-  },
+    const bytes = new TextEncoder().encode(text);
+    const encrypted = xorWithKey(bytes, key);
 
-  decrypt(hexCiphertext, key) {
-    const tokens = hexCiphertext.trim().split(/\s+/);
-    const bytes = new Uint8Array(tokens.length);
-    for (let i = 0; i < tokens.length; i++) {
-      if (!/^[0-9a-fA-F]{2}$/.test(tokens[i])) {
-        throw new Error(`Invalid hex byte '${tokens[i]}': expected space-separated 2-digit hex (e.g., 1A 0F 3C).`);
-      }
-      bytes[i] = parseInt(tokens[i], 16);
+    let hex = "";
+    for (const byte of encrypted) {
+      if (hex) hex += " ";
+      hex += byte.toString(16).toUpperCase().padStart(2, "0");
     }
-    return dec.decode(xorBytes(bytes, key));
+    return hex;
+  },
+
+  decrypt(text, key) {
+    if (!key) throw new Error("Enter a key first.");
+
+    const parts = text.trim().split(/\s+/);
+    const bytes = [];
+
+    for (const part of parts) {
+      if (!/^[0-9a-fA-F]{2}$/.test(part)) {
+        throw new Error("Ciphertext should be hex bytes like 1A 0F 3C.");
+      }
+      bytes.push(parseInt(part, 16));
+    }
+
+    const decrypted = xorWithKey(bytes, key);
+    return new TextDecoder().decode(new Uint8Array(decrypted));
   }
 };

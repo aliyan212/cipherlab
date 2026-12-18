@@ -1,60 +1,83 @@
-const DEFAULT_LEFT = "HXUCZVAMDSLKPEFJRIGTWOBNYQ";
-const DEFAULT_RIGHT = "PTLNBQDEOYSFAVZKGJRIHWXUMC";
+// Chaocipher uses two shuffled alphabets, like two wheels.
+// A letter is found on one wheel and replaced by the letter
+// in the same position on the other wheel. After every letter,
+// both wheels are rotated and shuffled a little, so the same
+// letter does not encrypt the same way twice.
+//
+// The two alphabets below are the original 1918 ones.
 
-function isAlphabet26(str) {
-  return /^[A-Z]{26}$/.test(str) && new Set(str).size === 26;
+const defaultLeft = "HXUCZVAMDSLKPEFJRIGTWOBNYQ";
+const defaultRight = "PTLNBQDEOYSFAVZKGJRIHWXUMC";
+
+function isAlphabet(text) {
+  if (!/^[A-Z]{26}$/.test(text)) return false;
+  return new Set(text).size === 26;
 }
 
-function parseWheels(key) {
-  const raw = String(key ?? "").trim();
-  if (!raw || raw.toUpperCase() === "DEFAULT") return [DEFAULT_LEFT, DEFAULT_RIGHT];
-  const parts = raw.split("|").map((s) => s.replace(/\s+/g, "").toUpperCase());
-  if (parts.length !== 2 || !isAlphabet26(parts[0]) || !isAlphabet26(parts[1])) return null;
+function readWheels(key) {
+  const text = key.trim();
+
+  if (text === "" || text.toUpperCase() === "DEFAULT") {
+    return [defaultLeft, defaultRight];
+  }
+
+  const parts = text.split("|").map((part) => part.replace(/\s+/g, "").toUpperCase());
+  if (parts.length !== 2 || !isAlphabet(parts[0]) || !isAlphabet(parts[1])) {
+    throw new Error("Key should be two alphabets separated by |, or left blank.");
+  }
   return parts;
 }
 
-function runChaocipher(text, key, isEncrypt) {
-  let [left, right] = parseWheels(key);
-  let out = "";
+function rotate(wheel, places) {
+  return wheel.slice(places) + wheel.slice(0, places);
+}
+
+function run(text, key, encrypting) {
+  let [left, right] = readWheels(key);
+  let result = "";
+
   for (const ch of text) {
-    const up = ch.toUpperCase();
-    if (up < "A" || up > "Z") {
-      out += ch;
+    const upper = ch.toUpperCase();
+
+    if (upper < "A" || upper > "Z") {
+      result += ch;
       continue;
     }
-    const idx = isEncrypt ? right.indexOf(up) : left.indexOf(up);
-    const mapped = isEncrypt ? left[idx] : right[idx];
-    out += ch === up ? mapped : mapped.toLowerCase();
-    left = left.slice(idx) + left.slice(0, idx);
+
+    let index;
+    let changed;
+    if (encrypting) {
+      index = right.indexOf(upper);
+      changed = left[index];
+    } else {
+      index = left.indexOf(upper);
+      changed = right[index];
+    }
+
+    result += ch === upper ? changed : changed.toLowerCase();
+
+    // Shuffle both wheels before the next letter.
+    left = rotate(left, index);
     left = left[0] + left.slice(2, 14) + left[1] + left.slice(14);
-    const r = (idx + 1) % 26;
-    right = right.slice(r) + right.slice(0, r);
+
+    right = rotate(right, (index + 1) % 26);
     right = right.slice(0, 2) + right.slice(3, 14) + right[2] + right.slice(14);
   }
-  return out;
+
+  return result;
 }
 
 export const chaocipherCipher = {
-  id: "chaocipher",
-  name: "5. Chaocipher (Member 5)",
-  owner: "Member 5 — 1918 WWI Prague / Byrne",
-  formula: "Encrypt: Left[Right.indexOf(P)]  |  Decrypt: Right[Left.indexOf(C)]  →  permute wheels",
-  sampleInput: "WELLDONEISBETTERTHANWELLSAID",
-  sampleKey: `${DEFAULT_LEFT} | ${DEFAULT_RIGHT}`,
-  keyPlaceholder: "LEFT_26 | RIGHT_26 (or leave blank for 1918 default)",
-  keyHint: "Two 26-letter A–Z permutations separated by '|'. Leave blank for Byrne's 1918 reference wheels.",
+  name: "Chaocipher",
+  keyHint: "Two alphabets separated by |. Leave blank for the 1918 alphabets.",
+  sampleText: "WELLDONEISBETTERTHANWELLSAID",
+  sampleKey: defaultLeft + " | " + defaultRight,
 
-  validateKey(key) {
-    return parseWheels(key)
-      ? null
-      : "Enter two 26-letter A–Z alphabets separated by '|' (or leave blank for the 1918 default).";
+  encrypt(text, key) {
+    return run(text, key, true);
   },
 
-  encrypt(plaintext, key) {
-    return runChaocipher(plaintext, key, true);
-  },
-
-  decrypt(ciphertext, key) {
-    return runChaocipher(ciphertext, key, false);
+  decrypt(text, key) {
+    return run(text, key, false);
   }
 };

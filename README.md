@@ -1,46 +1,28 @@
-# CipherLab: Minimal 5-Cipher Workbench
+# CipherLab
 
-A zero-dependency, 100% client-side web application implementing 5 concise, historically grounded ciphers (**XOR, Trithemius, Book / Ottendorf, Multiplicative, and Chaocipher**) — each written in ~8–20 lines of core logic.
+A small web page with five ciphers, written in plain HTML, CSS and JavaScript. No libraries.
 
-- **Live Demo:** https://aliyan212.github.io/cipherlab/
-- **Repository:** https://github.com/aliyan212/cipherlab
+Live page: https://aliyan212.github.io/cipherlab/
 
-## Folder Structure
+## Ciphers
 
-```text
-├── index.html                   # Minimal workbench layout
-├── style.css                    # Responsive Light/Dark styling
-├── app.js                       # UI controller & validation
-├── README.md                    # Team ownership & usage guide
-└── ciphers/
-    ├── xor.js                   # Member 1 — XOR Cipher (bitwise ^, hex bytes)
-    ├── trithemius.js            # Member 2 — Trithemius Cipher (progressive shift)
-    ├── book.js                  # Member 3 — Book / Ottendorf Cipher (indexOf / split)
-    ├── multiplicative.js        # Member 4 — Multiplicative Cipher (mod 26 inverse)
-    └── chaocipher.js            # Member 5 — Chaocipher (1918 dual-wheel rotation)
-```
+- `ciphers/xor.js` - XOR with a repeating key, output as hex
+- `ciphers/trithemius.js` - shift grows by one for every letter
+- `ciphers/book.js` - letters become their positions in a shared passage
+- `ciphers/multiplicative.js` - letters are multiplied mod 26
+- `ciphers/chaocipher.js` - two shuffled alphabets that move after each letter
 
-## Team Lineup
+The book cipher uses a line from *The Brothers Karamazov* as its default passage:
+"What is hell? I maintain that it is the suffering of being unable to love."
 
-| Slot | Cipher | File | Core Operation | Key Format |
-| :---: | :--- | :--- | :--- | :--- |
-| **1** | **XOR Cipher** | `ciphers/xor.js` | Bitwise `^` with repeating key (hex output) | Any non-empty key string (e.g., `SECRET`) |
-| **2** | **Trithemius Cipher** | `ciphers/trithemius.js` | `(Pᵢ + i) mod 26` | Blank or `0` (optional start shift `0–25`) |
-| **3** | **Book / Ottendorf** | `ciphers/book.js` | `passage.indexOf(ch)` / `passage[idx]` | Literary passage (`>= 10` chars) or blank/`DEFAULT` |
-| **4** | **Multiplicative** | `ciphers/multiplicative.js` | `(P × k) mod 26` / `(C × k⁻¹) mod 26` | Coprime to 26 (`1, 3, 5, 7, 9, 11, 15, 17, 19, 21, 23, 25`) |
-| **5** | **Chaocipher** | `ciphers/chaocipher.js` | Dual-wheel index lookup + slice rotation | `LEFT_26 \| RIGHT_26` or blank/`DEFAULT` |
+## Running it
 
-## Running Locally
-
-Because CipherLab uses native ES Modules (`<script type="module">`), serve it over HTTP rather than `file://`:
+The page uses JavaScript modules, so it needs a local server instead of opening the file directly:
 
 ```bash
 python3 -m http.server 8000
-# or: npx serve .
 ```
 
-Then open `http://localhost:8000`.
+Then open http://localhost:8000
 
-## Viva Checklist
-
-Select your cipher, click **Load Demo**, then click **Swap Output → Input** and **Run Decryption** to demonstrate an exact round-trip.
+Pick a cipher, press "Load demo" to see an example, then "Swap output to input" and decrypt it back.

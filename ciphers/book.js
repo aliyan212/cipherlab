@@ -1,46 +1,67 @@
-const DEFAULT_PASSAGE =
+// Book cipher: both sides share the same passage.
+// Encrypting means sending the position of each letter in the passage.
+// Decrypting means looking those positions up again.
+//
+// The default passage is from The Brothers Karamazov by Dostoevsky.
+
+const defaultPassage =
   "What is hell? I maintain that it is the suffering of being unable to love.";
 
 function getPassage(key) {
-  const raw = String(key ?? "").trim();
-  return !raw || raw.toUpperCase() === "DEFAULT" ? DEFAULT_PASSAGE : raw;
+  const passage = key.trim();
+
+  if (passage === "" || passage.toUpperCase() === "DEFAULT") {
+    return defaultPassage;
+  }
+  if (passage.length < 10) {
+    throw new Error("Passage is too short. Use at least 10 characters, or leave it blank.");
+  }
+  return passage;
 }
 
 export const bookCipher = {
-  id: "book",
-  name: "3. Book / Ottendorf Cipher (Member 3)",
-  owner: "Member 3 — Dostoevsky, The Brothers Karamazov",
-  formula: "E(ch) = passage.indexOf(ch)  |  D(idx) = passage[idx]",
-  sampleInput: "UNABLE TO LOVE",
-  sampleKey: DEFAULT_PASSAGE,
-  keyPlaceholder: "Paste a literary passage (or leave blank for default)",
-  keyHint: "Shared passage containing every letter of your message. Leave blank or type DEFAULT for the built-in quote from The Brothers Karamazov.",
-  decryptPlaceholder: "Enter comma-separated passage indices (e.g., 41, 19, 2)...",
+  name: "Book Cipher",
+  keyHint: "A passage both sides share. Leave blank to use the Dostoevsky quote.",
+  sampleText: "UNABLE TO LOVE",
+  sampleKey: defaultPassage,
 
-  validateKey(key) {
-    const raw = String(key ?? "").trim();
-    if (!raw || raw.toUpperCase() === "DEFAULT") return null;
-    return raw.length < 10 ? "Enter a passage of at least 10 characters (or leave blank for DEFAULT)." : null;
+  encrypt(text, key) {
+    const passage = getPassage(key).toUpperCase();
+    const numbers = [];
+
+    for (const ch of text.toUpperCase()) {
+      const index = passage.indexOf(ch);
+      if (index === -1) {
+        throw new Error("'" + ch + "' is not in the passage.");
+      }
+      numbers.push(index);
+    }
+
+    return numbers.join(", ");
   },
 
-  encrypt(plaintext, key) {
+  decrypt(text, key) {
     const passage = getPassage(key).toUpperCase();
-    return [...plaintext.toUpperCase()].map((ch) => {
-      const idx = passage.indexOf(ch);
-      if (idx === -1) throw new Error(`Character '${ch}' is not in the key passage.`);
-      return idx;
-    }).join(", ");
-  },
+    const parts = text.trim().split(/[\s,]+/).filter(Boolean);
 
-  decrypt(ciphertext, key) {
-    const passage = getPassage(key).toUpperCase();
-    const tokens = ciphertext.trim().split(/[\s,]+/).filter(Boolean);
-    if (!tokens.length) throw new Error("Enter comma-separated passage indices.");
-    return tokens.map((token) => {
-      if (!/^\d+$/.test(token)) throw new Error(`Invalid index '${token}': expected comma-separated numbers.`);
-      const idx = Number(token);
-      if (idx >= passage.length) throw new Error(`Index ${idx} out of range (0–${passage.length - 1}).`);
-      return passage[idx];
-    }).join("");
+    if (parts.length === 0) {
+      throw new Error("Enter the numbers, separated by commas.");
+    }
+
+    let result = "";
+    for (const part of parts) {
+      if (!/^\d+$/.test(part)) {
+        throw new Error("'" + part + "' is not a number.");
+      }
+
+      const index = Number(part);
+      if (index >= passage.length) {
+        throw new Error(index + " is too big. The passage has " + passage.length + " characters.");
+      }
+
+      result += passage[index];
+    }
+
+    return result;
   }
 };
