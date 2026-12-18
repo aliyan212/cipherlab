@@ -1,9 +1,3 @@
-/**
- * CipherLab Module 2: Trithemius Cipher
- * Member : [Member 2 — Insert Full Name] ([Insert Roll Number])
- * Core   : Progressive shift C_i = (P_i + start + i) mod 26 (Kafkaesque progression).
- */
-
 function shift(text, start, dir) {
   let out = "";
   let step = 0;

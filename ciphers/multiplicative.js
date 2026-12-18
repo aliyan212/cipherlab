@@ -1,9 +1,3 @@
-/**
- * CipherLab Module 4: Multiplicative Cipher
- * Member : [Member 4 — Insert Full Name] ([Insert Roll Number])
- * Core   : Modular multiplication C = (P * k) mod 26, decrypted with k⁻¹ mod 26.
- */
-
 function gcd(a, b) {
   while (b) [a, b] = [b, a % b];
   return a;

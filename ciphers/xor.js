@@ -1,9 +1,3 @@
-/**
- * CipherLab Module 1: XOR Cipher
- * Member : [Member 1 — Insert Full Name] ([Insert Roll Number])
- * Core   : Bitwise XOR (^) with repeating secret key, rendered as hex bytes.
- */
-
 const enc = new TextEncoder();
 const dec = new TextDecoder();
 

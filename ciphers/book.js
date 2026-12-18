@@ -1,11 +1,5 @@
-/**
- * CipherLab Module 3: Book / Ottendorf Cipher
- * Member : [Member 3 — Insert Full Name] ([Insert Roll Number])
- * Core   : Maps each character to its indexOf() position in a shared literary passage.
- */
-
 const DEFAULT_PASSAGE =
-  "On an exceptionally hot evening early in July, a young man walked quietly past the narrow bridge near Haymarket Square, carrying a faded blue notebook filled with jagged cipher notes, quick sketches, and zero fear of the vigilant Okhrana watchmen gazing from shadowed windows.";
+  "Love the animals, love the plants, love everything. If you love everything, you will perceive the divine mystery in things. Once you perceive it, you will begin to comprehend it better every day. And you will come at last to love the whole world with an all-embracing love.";
 
 function getPassage(key) {
   const raw = String(key ?? "").trim();
@@ -15,13 +9,13 @@ function getPassage(key) {
 export const bookCipher = {
   id: "book",
   name: "3. Book / Ottendorf Cipher (Member 3)",
-  owner: "Member 3 — Camus / WWII Resistance",
+  owner: "Member 3 — Dostoevsky, The Brothers Karamazov",
   formula: "E(ch) = passage.indexOf(ch)  |  D(idx) = passage[idx]",
   sampleInput: "COMBAT AT DAWN",
   sampleKey: DEFAULT_PASSAGE,
   keyPlaceholder: "Paste a literary passage (or leave blank for default)",
-  keyHint: "Shared passage containing every letter of your message. Leave blank or type DEFAULT for the built-in Dostoevsky excerpt.",
-  decryptPlaceholder: "Enter comma-separated passage indices (e.g., 8, 0, 56)...",
+  keyHint: "Shared passage containing every letter of your message. Leave blank or type DEFAULT for the built-in quote from The Brothers Karamazov.",
+  decryptPlaceholder: "Enter comma-separated passage indices (e.g., 88, 1, 12)...",
 
   validateKey(key) {
     const raw = String(key ?? "").trim();

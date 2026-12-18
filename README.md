@@ -43,5 +43,4 @@ Then open `http://localhost:8000`.
 
 ## Viva Checklist
 
-1. Fill in `[Insert Full Name]` and `[Insert Roll Number]` at the top of each `ciphers/*.js` file.
-2. Select your cipher, click **Load Demo**, then click **Swap Output → Input** and **Run Decryption** to demonstrate an exact round-trip.
+Select your cipher, click **Load Demo**, then click **Swap Output → Input** and **Run Decryption** to demonstrate an exact round-trip.

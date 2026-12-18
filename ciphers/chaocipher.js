@@ -1,9 +1,3 @@
-/**
- * CipherLab Module 5: Chaocipher (1918)
- * Member : [Member 5 — Insert Full Name] ([Insert Roll Number])
- * Core   : Dual 26-letter wheels (Left & Right) that slice-rotate after each letter.
- */
-
 const DEFAULT_LEFT = "HXUCZVAMDSLKPEFJRIGTWOBNYQ";
 const DEFAULT_RIGHT = "PTLNBQDEOYSFAVZKGJRIHWXUMC";
 
