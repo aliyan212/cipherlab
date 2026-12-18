@@ -1,5 +1,5 @@
 const DEFAULT_PASSAGE =
-  "Love the animals, love the plants, love everything. If you love everything, you will perceive the divine mystery in things. Once you perceive it, you will begin to comprehend it better every day. And you will come at last to love the whole world with an all-embracing love.";
+  "What is hell? I maintain that it is the suffering of being unable to love.";
 
 function getPassage(key) {
   const raw = String(key ?? "").trim();
@@ -11,11 +11,11 @@ export const bookCipher = {
   name: "3. Book / Ottendorf Cipher (Member 3)",
   owner: "Member 3 — Dostoevsky, The Brothers Karamazov",
   formula: "E(ch) = passage.indexOf(ch)  |  D(idx) = passage[idx]",
-  sampleInput: "COMBAT AT DAWN",
+  sampleInput: "UNABLE TO LOVE",
   sampleKey: DEFAULT_PASSAGE,
   keyPlaceholder: "Paste a literary passage (or leave blank for default)",
   keyHint: "Shared passage containing every letter of your message. Leave blank or type DEFAULT for the built-in quote from The Brothers Karamazov.",
-  decryptPlaceholder: "Enter comma-separated passage indices (e.g., 88, 1, 12)...",
+  decryptPlaceholder: "Enter comma-separated passage indices (e.g., 41, 19, 2)...",
 
   validateKey(key) {
     const raw = String(key ?? "").trim();
