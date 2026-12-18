@@ -42,21 +42,20 @@ export const bookCipher = {
 
   decrypt(text, key) {
     const passage = getPassage(key).toUpperCase();
-    const parts = text.trim().split(/[\s,]+/).filter(Boolean);
 
-    if (parts.length === 0) {
+    if (text.trim() === "") {
       throw new Error("Enter the numbers, separated by commas.");
     }
 
     let result = "";
-    for (const part of parts) {
-      if (!/^\d+$/.test(part)) {
-        throw new Error("'" + part + "' is not a number.");
-      }
+    for (const part of text.split(",")) {
+      const index = Number(part.trim());
 
-      const index = Number(part);
-      if (index >= passage.length) {
-        throw new Error(index + " is too big. The passage has " + passage.length + " characters.");
+      if (part.trim() === "" || !Number.isInteger(index)) {
+        throw new Error("'" + part.trim() + "' is not a whole number.");
+      }
+      if (index < 0 || index >= passage.length) {
+        throw new Error("Numbers must be between 0 and " + (passage.length - 1) + ".");
       }
 
       result += passage[index];

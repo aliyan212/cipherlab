@@ -36,11 +36,16 @@ export const xorCipher = {
   decrypt(text, key) {
     if (!key) throw new Error("Enter a key first.");
 
-    const parts = text.trim().split(/\s+/);
     const bytes = [];
 
-    for (const part of parts) {
-      if (!/^[0-9a-fA-F]{2}$/.test(part)) {
+    for (const part of text.trim().split(" ")) {
+      if (part === "") continue;
+
+      const isHex = part.length === 2 &&
+        "0123456789abcdefABCDEF".includes(part[0]) &&
+        "0123456789abcdefABCDEF".includes(part[1]);
+
+      if (!isHex) {
         throw new Error("Ciphertext should be hex bytes like 1A 0F 3C.");
       }
       bytes.push(parseInt(part, 16));

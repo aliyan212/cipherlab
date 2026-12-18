@@ -10,7 +10,11 @@ const defaultLeft = "HXUCZVAMDSLKPEFJRIGTWOBNYQ";
 const defaultRight = "PTLNBQDEOYSFAVZKGJRIHWXUMC";
 
 function isAlphabet(text) {
-  if (!/^[A-Z]{26}$/.test(text)) return false;
+  if (text.length !== 26) return false;
+
+  for (const ch of text) {
+    if (ch < "A" || ch > "Z") return false;
+  }
   return new Set(text).size === 26;
 }
 
@@ -21,7 +25,7 @@ function readWheels(key) {
     return [defaultLeft, defaultRight];
   }
 
-  const parts = text.split("|").map((part) => part.replace(/\s+/g, "").toUpperCase());
+  const parts = text.split("|").map((part) => part.trim().toUpperCase());
   if (parts.length !== 2 || !isAlphabet(parts[0]) || !isAlphabet(parts[1])) {
     throw new Error("Key should be two alphabets separated by |, or left blank.");
   }
